@@ -40,7 +40,11 @@ h2 .n{background:var(--ink);color:var(--white);font-size:16px;padding:4px 10px}
 .idx{margin-left:auto;font:800 12px var(--d);color:var(--soft);letter-spacing:.08em}
 .note{font-size:14px;color:var(--soft);margin-top:6px}
 .links{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.more{margin-top:48px;background:var(--yel);border:3px solid var(--ink);box-shadow:8px 8px 0 var(--ink);border-radius:14px;padding:22px 24px;display:flex;flex-direction:column;gap:6px}
+.more b{font:900 26px/1 var(--d);font-stretch:80%;text-transform:uppercase}
+.more span{font-size:17px}
 footer{margin-top:50px;color:var(--soft);font-size:13px}
+@media (max-width:700px){.more{scroll-snap-align:start}}
 /* Phone: one ad per screen; swipe up for the next one. */
 @media (max-width:700px){
   html{scroll-snap-type:y mandatory}
@@ -66,6 +70,7 @@ footer{margin-top:50px;color:var(--soft);font-size:13px}
   </div>
   <h2>The ads <span class="n" id="n1"></span></h2>
   <div class="grid" id="g1"></div>
+  <div class="more"><b>More coming soon</b><span>More ads with multiple hooks will show up here.</span></div>
   <footer>Every link is public: anyone with the link can watch, no Google sign-in needed.</footer>
 </div>
 <script>
