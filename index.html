@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>New Style V2 Ads</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,600..900&family=Manrope:wght@400;600&display=swap">
+<style>
+/* Same look as the HT showcase: paper ground with a faint grid, ink-outlined cards, hard offset shadows. Light only, like the ads. */
+:root{--paper:#F1EADB;--ink:#151515;--soft:#6b665c;--red:#E5412F;--yel:#FFD21F;--green:#1D4437;--cream:#EFE4C8;--card:#FBF7EE;--white:#fff;--d:"Archivo",system-ui,sans-serif;color-scheme:light}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font:15px/1.5 "Manrope",system-ui,sans-serif;background-image:repeating-linear-gradient(0deg,rgba(21,21,21,.06) 0 1px,transparent 1px 48px),repeating-linear-gradient(90deg,rgba(21,21,21,.06) 0 1px,transparent 1px 48px)}
+.wrap{max-width:1040px;margin:0 auto;padding:40px max(16px,env(safe-area-inset-right)) 80px max(16px,env(safe-area-inset-left))}
+.kick{font:800 13px var(--d);letter-spacing:.24em;text-transform:uppercase;color:var(--soft)}
+h1{font:900 clamp(40px,7vw,76px)/.95 var(--d);font-stretch:78%;text-transform:uppercase;margin:10px 0 18px;text-wrap:balance}
+h1 mark{background:var(--yel);padding:0 .12em;box-shadow:8px 8px 0 var(--ink);color:var(--ink)}
+.lede{max-width:620px;color:var(--soft);margin:0}
+.tots{display:flex;flex-wrap:wrap;gap:12px;margin:26px 0 16px}
+.tot{background:var(--card);border:3px solid var(--ink);box-shadow:6px 6px 0 var(--ink);padding:10px 18px;display:flex;align-items:baseline;gap:10px}
+.tot b{font:900 34px/1 var(--d);font-stretch:80%}.tot span{font:700 12px var(--d);letter-spacing:.14em;text-transform:uppercase;color:var(--soft)}
+.btn{font:800 12px var(--d);letter-spacing:.06em;text-transform:uppercase;border:2px solid var(--ink);box-shadow:3px 3px 0 var(--ink);padding:8px 11px;cursor:pointer;text-decoration:none;color:var(--ink);display:inline-flex;align-items:center;gap:6px;background:var(--white)}
+.btn svg{width:15px;height:15px}
+.btn.open{background:var(--yel)}
+.btn.done{background:var(--green);color:var(--white)}
+.btn:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+h2{font:900 28px var(--d);font-stretch:80%;text-transform:uppercase;margin:48px 0 18px;display:flex;align-items:center;gap:12px}
+h2 .n{background:var(--ink);color:var(--white);font-size:16px;padding:4px 10px}
+/* Desktop: two ads side by side. */
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:34px 30px}
+.card{background:var(--card);border:3px solid var(--ink);box-shadow:8px 8px 0 var(--ink);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.pv{position:relative;width:100%;aspect-ratio:9/16;overflow:hidden;background:#000}
+.pv iframe{position:absolute;left:0;top:0;width:540px;height:960px;border:0;transform-origin:0 0;display:block}
+.meta{padding:14px 16px 16px;border-top:3px solid var(--ink)}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.name{font:900 24px/1.05 var(--d);font-stretch:82%;text-transform:uppercase}
+.tag{font:800 11px var(--d);letter-spacing:.1em;text-transform:uppercase;padding:3px 7px;border:2px solid var(--ink)}
+.tag.v2{background:var(--yel)}.tag.org{background:var(--green);color:var(--white)}
+.idx{margin-left:auto;font:800 12px var(--d);color:var(--soft);letter-spacing:.08em}
+.note{font-size:14px;color:var(--soft);margin-top:6px}
+.links{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+footer{margin-top:50px;color:var(--soft);font-size:13px}
+/* Phone: one ad per screen; swipe up for the next one. */
+@media (max-width:700px){
+  html{scroll-snap-type:y mandatory}
+  .wrap{padding-top:28px}
+  .hero{scroll-snap-align:start;min-height:60svh}
+  h2{margin:28px 0 12px}
+  .grid{grid-template-columns:1fr;gap:0}
+  .slot{scroll-snap-align:start;min-height:100svh;display:flex;align-items:center;justify-content:center;padding:12px 0}
+  .card{width:min(100%,calc((100svh - 190px) * 9 / 16));box-shadow:6px 6px 0 var(--ink)}
+  .name{font-size:20px}
+  .note{font-size:13px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div class="kick">The Scaling Engine · Alex Yanovsky</div>
+    <h1>New Style <mark>V2</mark> Ads</h1>
+    <p class="lede">Our ads rebuilt in the new style: new hooks, paper-desk B-rolls, new captions and sound. Press play to watch any ad right here, or copy its link to share.</p>
+    <div class="tots" id="tots"></div>
+    <button class="btn" id="all"></button>
+  </div>
+  <h2>The ads <span class="n" id="n1"></span></h2>
+  <div class="grid" id="g1"></div>
+  <footer>Every link is public: anyone with the link can watch, no Google sign-in needed.</footer>
+</div>
+<script>
+// [name, Drive file id, tag, note]. Drive folder: NEW STYLE V2 VERSIONS + ORGANICS.
+// One list in Ace's order (Nov 29): ORG 34 first, ORG 33 at 4, ORG 9 V2 right after it, ORG 32 next to ORG 4 V2.
+const ADS = [
+  ["ORG 34", "1mMzff4hIqGscLxDJmxlyv_u1SlXJXdow", "", "Alex + Elan boardwalk · the 3 things behind 700 stores"],
+  ["7001 V2", "1UcbgEqolRhu_ZLuGCKkS3GCM4koiD8wA", "v2", "Hook: How Starbucks grew to 40,000+ locations"],
+  ["9003 V2", "1YDlivFPU6o82Wg_je7NZSh8F-91_3olC", "v2", "Hook: Biggest mistakes of restaurant owners"],
+  ["ORG 33", "1Bz4d8IQvFRZ2HkTOBxj5rINaQ6vaaixF", "", "Elan on camera"],
+  ["ORG 9 V2", "1bi_0ud8ZTcMzoueJUJ8B1cOsrIfFFVOw", "v2", "You don’t manage the business, the systems do"],
+  ["9005 V2", "13abrJBhVupCL2fWx4WngeyjsPWEXr0Wv", "v2", "Hook: 7-step management system for restaurant owners"],
+  ["9009 V2", "1aCXRuZPHFDf7_-lgMf33igGzl-Sk2Pf9", "v2", "Wesley’s story · how he scaled his restaurant"],
+  ["9011 V2", "11sSyCPFkWquZTo-1FMoJG2s7nlX91oO3", "v2", "Hook: How my dad built 735 restaurants"],
+  ["9012 V2", "1dMB3CyzlI_i3yr3lIrMiLUVfOmDIrwRP", "v2", "Hook: Get out of day-to-day ops in your restaurants"],
+  ["9013 V2", "1KgPiIW47w7KLf0Fi1LvFpBcNywCUZgFY", "v2", "Hook: The system behind 700 restaurants"],
+  ["9019 V2", "1qYPeFpXPUuirC1vI920kIKgCCmDRZaqb", "v2", "Hook: The #1 mistake restaurant owners make"],
+  ["9020 V2", "1wx2eZ0EWNOeijIYND_HdeqMD9MMfnc0b", "v2", "Hook: 98% of restaurants fail to scale"],
+  ["ORG 4 V2", "1msWzGt0YTs_PpT04XFICTOo9QEzcNpOC", "v2", "The best way to build a restaurant business"],
+  ["ORG 32 - Animated", "1oOG5LkDFE4pzhESN1ITRLxJPqx9DdlLq", "", "Animated paper-desk reel"],
+];
+const COPY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h10"/></svg>';
+const link = (id) => "https://drive.google.com/file/d/" + id + "/view?usp=sharing";
+const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+const total = ADS.length;
+let k = 0;
+const card = ([name, id, tag, note]) => {
+  k++;
+  return `<div class="slot"><article class="card">
+    <div class="pv"><iframe loading="lazy" src="https://drive.google.com/file/d/${id}/preview" allow="autoplay; fullscreen" allowfullscreen title="${esc(name)}"></iframe></div>
+    <div class="meta">
+      <div class="row"><span class="name">${esc(name)}</span>${tag ? `<span class="tag ${tag}">V2</span>` : ""}<span class="idx">${k} / ${total}</span></div>
+      <div class="note">${esc(note)}</div>
+      <div class="links"><a class="btn open" href="${link(id)}" target="_blank" rel="noopener">Open in Drive</a><button class="btn copy" data-url="${link(id)}" aria-label="Copy Drive link for ${esc(name)}">${COPY}<span>Copy link</span></button></div>
+    </div></article></div>`;
+};
+document.getElementById("g1").innerHTML = ADS.map(card).join("");
+document.getElementById("n1").textContent = total;
+document.getElementById("tots").innerHTML = `<div class="tot"><b>${total}</b><span>ads</span></div>`;
+const allBtn = document.getElementById("all");
+allBtn.innerHTML = `${COPY}<span>Copy all ${total} links</span>`;
+const ALL = ADS.map(([n, id]) => n + ": " + link(id)).join("\n");
+const flash = (b, t) => { const sp = b.querySelector("span"); const o = sp.textContent; sp.textContent = t; b.classList.add("done"); setTimeout(() => { sp.textContent = o; b.classList.remove("done"); }, 1600); };
+const copy = async (text, b) => { try { await navigator.clipboard.writeText(text); flash(b, "Copied"); } catch (e) { const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select(); let ok = false; try { ok = document.execCommand("copy"); } catch (_) {} ta.remove(); flash(b, ok ? "Copied" : "Copy failed"); } };
+document.querySelectorAll(".copy").forEach((b) => b.addEventListener("click", () => copy(b.dataset.url, b)));
+allBtn.addEventListener("click", () => copy(ALL, allBtn));
+// Drive's player is drawn at 540x960 (it centres the video and keeps its controls in proportion) and scaled to the card.
+const fit = () => document.querySelectorAll(".pv").forEach((p) => { p.firstElementChild.style.transform = "scale(" + p.clientWidth / 540 + ")"; });
+fit(); addEventListener("resize", fit);
+if (window.ResizeObserver) { const ro = new ResizeObserver(fit); document.querySelectorAll(".pv").forEach((p) => ro.observe(p)); }
+</script>
+</body>
+</html>
