@@ -31,7 +31,7 @@ h2 .n{background:var(--ink);color:var(--white);font-size:16px;padding:4px 10px}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:34px 30px}
 .card{background:var(--card);border:3px solid var(--ink);box-shadow:8px 8px 0 var(--ink);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
 .pv{position:relative;width:100%;aspect-ratio:9/16;overflow:hidden;background:#000}
-.pv video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;display:block}
+.pv iframe{position:absolute;left:0;top:0;width:540px;height:960px;border:0;transform-origin:0 0;display:block}
 .meta{padding:14px 16px 16px;border-top:3px solid var(--ink)}
 .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .name{font:900 24px/1.05 var(--d);font-stretch:82%;text-transform:uppercase}
@@ -94,16 +94,13 @@ const ADS = [
 ];
 const COPY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h10"/></svg>';
 const link = (id) => "https://drive.google.com/file/d/" + id + "/view?usp=sharing";
-// Dec 1: play the Drive file itself (always the newest uploaded version) instead of Drive's /preview player, which keeps
-// showing its old processed copy for hours after "Upload new version".
-const file = (id) => "https://drive.usercontent.google.com/download?id=" + id + "&export=download&confirm=t";
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
 const total = ADS.length;
 let k = 0;
 const card = ([name, id, tag, note]) => {
   k++;
   return `<div class="slot"><article class="card">
-    <div class="pv"><video controls playsinline preload="metadata" src="${file(id)}#t=0.1" title="${esc(name)}"></video></div>
+    <div class="pv"><iframe loading="lazy" src="https://drive.google.com/file/d/${id}/preview" allow="autoplay; fullscreen" allowfullscreen title="${esc(name)}"></iframe></div>
     <div class="meta">
       <div class="row"><span class="name">${esc(name)}</span>${tag ? `<span class="tag ${tag}">V2</span>` : ""}<span class="idx">${k} / ${total}</span></div>
       <div class="note">${esc(note)}</div>
@@ -119,8 +116,10 @@ const flash = (b, t) => { const sp = b.querySelector("span"); const o = sp.textC
 const copy = async (text, b) => { try { await navigator.clipboard.writeText(text); flash(b, "Copied"); } catch (e) { const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select(); let ok = false; try { ok = document.execCommand("copy"); } catch (_) {} ta.remove(); flash(b, ok ? "Copied" : "Copy failed"); } };
 document.querySelectorAll(".copy").forEach((b) => b.addEventListener("click", () => copy(b.dataset.url, b)));
 allBtn.addEventListener("click", () => copy(ALL, allBtn));
-// One ad plays at a time.
-document.querySelectorAll(".pv video").forEach((v) => v.addEventListener("play", () => document.querySelectorAll(".pv video").forEach((o) => { if (o !== v) o.pause(); })));
+// Drive's player is drawn at 540x960 (it centres the video and keeps its controls in proportion) and scaled to the card.
+const fit = () => document.querySelectorAll(".pv").forEach((p) => { p.firstElementChild.style.transform = "scale(" + p.clientWidth / 540 + ")"; });
+fit(); addEventListener("resize", fit);
+if (window.ResizeObserver) { const ro = new ResizeObserver(fit); document.querySelectorAll(".pv").forEach((p) => ro.observe(p)); }
 </script>
 </body>
 </html>
