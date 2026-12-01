@@ -31,6 +31,8 @@ h2 .n{background:var(--ink);color:var(--white);font-size:16px;padding:4px 10px}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:34px 30px}
 .card{background:var(--card);border:3px solid var(--ink);box-shadow:8px 8px 0 var(--ink);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
 .pv{position:relative;width:100%;aspect-ratio:9/16;overflow:hidden;background:#000}
+.pv.st{aspect-ratio:4/5;background:#eee}
+.pv.st img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .pv iframe{position:absolute;left:0;top:0;width:540px;height:960px;border:0;transform-origin:0 0;display:block}
 .meta{padding:14px 16px 16px;border-top:3px solid var(--ink)}
 .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -70,6 +72,8 @@ footer{margin-top:50px;color:var(--soft);font-size:13px}
   </div>
   <h2>The ads <span class="n" id="n1"></span></h2>
   <div class="grid" id="g1"></div>
+  <h2>The statics <span class="n" id="n2"></span></h2>
+  <div class="grid" id="g2"></div>
   <div class="more"><b>More coming soon</b><span>More ads with multiple hooks will show up here.</span></div>
   <footer>Every link is public: anyone with the link can watch, no Google sign-in needed.</footer>
 </div>
@@ -110,8 +114,28 @@ const card = ([name, id, tag, note]) => {
 document.getElementById("g1").innerHTML = ADS.map(card).join("");
 document.getElementById("n1").textContent = total;
 const allBtn = document.getElementById("all");
-allBtn.innerHTML = `${COPY}<span>Copy all ${total} links</span>`;
-const ALL = ADS.map(([n, id]) => n + ": " + link(id)).join("\n");
+// Statics (Dec 1): [name, Drive file id, image in this repo, note]. Images are served from the repo (Drive won't embed them reliably).
+const STATICS = [
+  ["Static #51 _ LT _ Problem Solution V1", "1eXjr9__B52Q88kRPabdp5CO6bst0vm4l", "statics/s51.png", "Your problems / our solution"],
+  ["Static #27 _ Alex + Wesley 5X Revenue", "1Zk6Gqm8AG8bJBC1dq1i-e_U2DGZc8b9S", "statics/s27.png", "Wesley: $2.9M to $20M in 18 months"],
+  ["Static #22 _ Read This If You're A Restaurant Owner", "1L0hrb0v32L-bxb7zkqGmKyWXfQ6xK-S4", "statics/s22.png", "A note for owners"],
+  ["Static #22 _ Read This If You're A Restaurant Owner V2", "1wM6Om7zqNoFpFFUHOeVkWPQJZGx3sHmH", "statics/s22-v2.png", "Tired of doing everything yourself? 3 steps"],
+];
+let k2 = 0;
+const card2 = ([name, id, img, note]) => {
+  k2++;
+  return `<div class="slot"><article class="card">
+    <div class="pv st"><img loading="lazy" src="${img}" alt="${esc(name)}"></div>
+    <div class="meta">
+      <div class="row"><span class="name">${esc(name)}</span><span class="idx">${k2} / ${STATICS.length}</span></div>
+      <div class="note">${esc(note)}</div>
+      <div class="links"><a class="btn open" href="${link(id)}" target="_blank" rel="noopener">Open in Drive</a><button class="btn copy" data-url="${link(id)}" aria-label="Copy Drive link for ${esc(name)}">${COPY}<span>Copy link</span></button></div>
+    </div></article></div>`;
+};
+document.getElementById("g2").innerHTML = STATICS.map(card2).join("");
+document.getElementById("n2").textContent = STATICS.length;
+allBtn.innerHTML = `${COPY}<span>Copy all ${total + STATICS.length} links</span>`;
+const ALL = [...ADS, ...STATICS].map(([n, id]) => n + ": " + link(id)).join("\n");
 const flash = (b, t) => { const sp = b.querySelector("span"); const o = sp.textContent; sp.textContent = t; b.classList.add("done"); setTimeout(() => { sp.textContent = o; b.classList.remove("done"); }, 1600); };
 const copy = async (text, b) => { try { await navigator.clipboard.writeText(text); flash(b, "Copied"); } catch (e) { const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select(); let ok = false; try { ok = document.execCommand("copy"); } catch (_) {} ta.remove(); flash(b, ok ? "Copied" : "Copy failed"); } };
 document.querySelectorAll(".copy").forEach((b) => b.addEventListener("click", () => copy(b.dataset.url, b)));
