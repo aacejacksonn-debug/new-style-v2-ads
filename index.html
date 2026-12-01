@@ -141,9 +141,9 @@ const copy = async (text, b) => { try { await navigator.clipboard.writeText(text
 document.querySelectorAll(".copy").forEach((b) => b.addEventListener("click", () => copy(b.dataset.url, b)));
 allBtn.addEventListener("click", () => copy(ALL, allBtn));
 // Drive's player is drawn at 540x960 (it centres the video and keeps its controls in proportion) and scaled to the card.
-const fit = () => document.querySelectorAll(".pv").forEach((p) => { p.firstElementChild.style.transform = "scale(" + p.clientWidth / 540 + ")"; });
+const fit = () => document.querySelectorAll(".pv:not(.st)").forEach((p) => { p.firstElementChild.style.transform = "scale(" + p.clientWidth / 540 + ")"; });
 fit(); addEventListener("resize", fit);
-if (window.ResizeObserver) { const ro = new ResizeObserver(fit); document.querySelectorAll(".pv").forEach((p) => ro.observe(p)); }
+if (window.ResizeObserver) { const ro = new ResizeObserver(fit); document.querySelectorAll(".pv:not(.st)").forEach((p) => ro.observe(p)); }
 </script>
 </body>
 </html>
